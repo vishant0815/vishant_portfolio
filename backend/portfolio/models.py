@@ -7,6 +7,8 @@ text with one point per line, which keeps admin editing simple; the API returns
 them as lists.
 """
 
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -65,7 +67,10 @@ class Stat(Ordered):
         pass
 
     def __str__(self) -> str:
-        return f"{self.prefix}{self.value:g}{self.suffix} {self.label}"
+        # The database hands values back with one decimal place (25 comes back as 25.0).
+        # normalize() drops that trailing zero, and "f" keeps 100 from turning into 1E+2.
+        number = format(Decimal(str(self.value)).normalize(), "f")
+        return f"{self.prefix}{number}{self.suffix} {self.label}"
 
 
 class SkillCategory(Ordered):
